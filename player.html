@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Anime Player</title>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<style>
+
+body{
+background:#111;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+video{
+width:900px;
+max-width:95%;
+margin-top:20px;
+}
+
+select{
+padding:8px;
+margin:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Anime Player</h2>
+
+Language
+<select id="lang" onchange="loadServers()">
+<option value="sub">Sub</option>
+<option value="dub">Dub</option>
+<option value="raw">Raw</option>
+</select>
+
+Server
+<select id="server"></select>
+
+<button onclick="play()">Play</button>
+
+<br>
+
+<video id="video" controls></video>
+
+<script>
+
+const proxy="http://localhost:3000/proxy?url="
+const API="https://animeapi-nine-tawny.vercel.app"
+
+const params=new URLSearchParams(location.search)
+
+const episodeId=params.get("id")
+
+async function loadServers(){
+
+const lang=document.getElementById("lang").value
+
+const url=`${API}/api/v2/hianime/episode/servers?animeEpisodeId=${episodeId}`
+
+const res=await fetch(proxy+encodeURIComponent(url))
+
+const data=await res.json()
+
+const servers=data.data[lang]
+
+const select=document.getElementById("server")
+
+select.innerHTML=""
+
+servers.forEach(s=>{
+
+select.innerHTML+=`
+<option value="${s.serverName}">
+${s.serverName}
+</option>
+`
+
+})
+
+}
+
+async function play(){
+
+const server=document.getElementById("server").value
+const lang=document.getElementById("lang").value
+
+const url=`${API}/api/v2/hianime/episode/sources?animeEpisodeId=${episodeId}&server=${server}&category=${lang}`
+
+const res=await fetch(proxy+encodeURIComponent(url))
+
+const data=await res.json()
+const source = data.data.sources[0].url;
+    const subtitles = data.data.subtitles;
+
+    const video = document.getElementById("video");
+
+    // Clear existing tracks
+    const oldTracks = video.querySelectorAll("track");
+    oldTracks.forEach(track => track.remove());
+
+    if (subtitles) {
+        subtitles.forEach(sub => {
+            const track = document.createElement("track");
+            track.kind = "subtitles";
+            track.label = sub.lang;
+            track.src = proxy + encodeURIComponent(sub.url);
+            console.log("Subtitle track URL:", track.src);
+            video.appendChild(track);
+        });
+    }
+
+    if (Hls.isSupported()) {
+        const hls = new Hls();
+        hls.loadSource(proxy + encodeURIComponent(source));
+        hls.attachMedia(video);
+    } else {
+        video.src = proxy + encodeURIComponent(source);
+    }
+
+}
+
+loadServers()
+
+</script>
+
+</body>
+</html>

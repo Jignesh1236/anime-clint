@@ -1,0 +1,26 @@
+body{
+background:#111;
+color:white;
+font-family:Arial;
+}
+
+.grid{
+display:flex;
+flex-wrap:wrap;
+}
+
+.card{
+width:150px;
+margin:10px;
+text-align:center;
+}
+
+.card img{
+width:150px;
+border-radius:6px;
+}
+
+a{
+color:white;
+text-decoration:none;
+}
